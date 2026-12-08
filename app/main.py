@@ -14,7 +14,7 @@ app = FastAPI(
 )
 
 
-# Allow requests from local development and Lovable preview
+# Allow local development, Lovable, and Vercel frontend origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -22,7 +22,12 @@ app.add_middleware(
         "http://127.0.0.1:8080",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-        "https://id-preview--fa93cbe7-40a0-44ba-905d-e69f9507e163.lovable.app"
+
+        "https://id-preview--fa93cbe7-40a0-44ba-905d-e69f9507e163.lovable.app",
+
+        "https://screenshot-precision-nine-gamma.vercel.app",
+        "https://screenshot-precision-o2mm.vercel.app",
+        "https://screenshot-precision-4e8e.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -51,15 +56,12 @@ def health_check():
 @app.post("/link-analysis")
 async def link_analysis(request: LinkAnalysisRequest):
     try:
-        # Extract website content
         website_data = await extract_website_content(
             str(request.url)
         )
 
-        # Analyze website using Gemini
         analysis_result = analyze_website(website_data)
 
-        # Return structured analysis
         return {
             "success": True,
             "url": website_data["url"],
